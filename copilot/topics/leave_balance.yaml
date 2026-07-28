@@ -1,0 +1,33 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    displayName: Leave Balance Topic
+    triggerQueries:
+      - leave balance
+      - remaining leaves
+      - how many leaves
+      - my leaves
+      - vacation balance
+  actions:
+    - kind: InvokeFlowAction
+      id: callPowerAutomateLeave
+      flowId: "Flow_Fetch_Leave_Balance"
+      input:
+        employeeCode: "{Global.gv_EmployeeID}"
+      output:
+        annualLeaveRemaining: pv_LeaveBalance
+    - kind: ConditionGroup
+      id: checkLeaveCondition
+      conditions:
+        - condition: "=pv_LeaveBalance > 0"
+          actions:
+            - kind: SendActivity
+              id: displayLeaveCard
+              activity: "You currently have {Topic.pv_LeaveBalance} Annual Leaves remaining for 2026."
+        - condition: "=pv_LeaveBalance <= 0"
+          actions:
+            - kind: SendActivity
+              id: noLeaveWarning
+              activity: "Notice: You have 0 annual leaves remaining. Any additional leave requested will be treated as Unpaid Leave."

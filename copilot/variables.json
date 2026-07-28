@@ -1,0 +1,15 @@
+{
+  "global_variables": [
+    { "name": "gv_UserRole", "type": "String", "scope": "Global", "description": "Entra ID RBAC Role (Admin, HR, Manager, Employee)" },
+    { "name": "gv_AuthToken", "type": "String", "scope": "Global", "description": "OAuth 2.0 / JWT Access Token" },
+    { "name": "gv_EmployeeID", "type": "String", "scope": "Global", "description": "Unique Employee Code (e.g., EMP-10024)" },
+    { "name": "gv_EmployeeName", "type": "String", "scope": "Global", "description": "Display Name of authenticated employee" },
+    { "name": "gv_Department", "type": "String", "scope": "Global", "description": "Department name" },
+    { "name": "gv_Language", "type": "String", "scope": "Global", "description": "User preferred locale (en-US, es-ES, fr-FR)" }
+  ],
+  "topic_variables": [
+    { "name": "pv_LeaveBalance", "type": "Number", "scope": "Topic", "description": "Remaining annual leave days" },
+    { "name": "pv_TicketNumber", "type": "String", "scope": "Topic", "description": "Created HR Ticket tracking number" },
+    { "name": "pv_FeedbackRating", "type": "Number", "scope": "Topic", "description": "CSAT rating scale 1 to 5" }
+  ]
+}

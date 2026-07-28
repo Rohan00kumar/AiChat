@@ -1,0 +1,72 @@
+{
+  "solutionName": "EnterpriseHRCopilot",
+  "displayName": "Enterprise AI HR Copilot Platform Solution",
+  "version": "1.0.0.0",
+  "publisher": {
+    "name": "EnterpriseArchitect",
+    "prefix": "hr"
+  },
+  "entities": [
+    {
+      "name": "hr_employee",
+      "displayName": "HR Employee",
+      "primaryField": "hr_employeecode",
+      "fields": [
+        { "name": "hr_employeeid", "type": "Uniqueidentifier", "isPrimary": true },
+        { "name": "hr_employeecode", "type": "String", "maxLength": 20, "required": true },
+        { "name": "hr_fullname", "type": "String", "maxLength": 150 },
+        { "name": "hr_email", "type": "String", "maxLength": 255 },
+        { "name": "hr_department", "type": "String", "maxLength": 100 },
+        { "name": "hr_designation", "type": "String", "maxLength": 100 },
+        { "name": "hr_location", "type": "String", "maxLength": 100 },
+        { "name": "hr_joiningdate", "type": "DateTime" }
+      ]
+    },
+    {
+      "name": "hr_leavebalance",
+      "displayName": "Leave Balance",
+      "primaryField": "hr_balanceid",
+      "fields": [
+        { "name": "hr_balanceid", "type": "Uniqueidentifier", "isPrimary": true },
+        { "name": "hr_employeeid", "type": "Lookup", "targetEntity": "hr_employee" },
+        { "name": "hr_annualleavetotal", "type": "Integer" },
+        { "name": "hr_annualleaveused", "type": "Integer" },
+        { "name": "hr_sickleavetotal", "type": "Integer" },
+        { "name": "hr_sickleaveused", "type": "Integer" },
+        { "name": "hr_casualleavetotal", "type": "Integer" },
+        { "name": "hr_casualleaveused", "type": "Integer" },
+        { "name": "hr_leaveyear", "type": "Integer" }
+      ]
+    },
+    {
+      "name": "hr_leaverequest",
+      "displayName": "Leave Request",
+      "primaryField": "hr_requestid",
+      "fields": [
+        { "name": "hr_requestid", "type": "Uniqueidentifier", "isPrimary": true },
+        { "name": "hr_employeeid", "type": "Lookup", "targetEntity": "hr_employee" },
+        { "name": "hr_leavetype", "type": "Picklist", "options": ["Annual", "Sick", "Casual", "Maternity", "Paternity"] },
+        { "name": "hr_startdate", "type": "DateTime" },
+        { "name": "hr_enddate", "type": "DateTime" },
+        { "name": "hr_totaldays", "type": "Decimal" },
+        { "name": "hr_status", "type": "Picklist", "options": ["Pending", "Approved", "Rejected", "Cancelled"] },
+        { "name": "hr_reason", "type": "Memo" }
+      ]
+    },
+    {
+      "name": "hr_hrticket",
+      "displayName": "HR Ticket",
+      "primaryField": "hr_ticketnumber",
+      "fields": [
+        { "name": "hr_ticketid", "type": "Uniqueidentifier", "isPrimary": true },
+        { "name": "hr_ticketnumber", "type": "String", "maxLength": 30 },
+        { "name": "hr_employeeid", "type": "Lookup", "targetEntity": "hr_employee" },
+        { "name": "hr_category", "type": "String", "maxLength": 100 },
+        { "name": "hr_priority", "type": "Picklist", "options": ["Low", "Medium", "High", "Urgent"] },
+        { "name": "hr_status", "type": "Picklist", "options": ["Open", "In Progress", "Resolved", "Closed", "Escalated"] },
+        { "name": "hr_subject", "type": "String", "maxLength": 255 },
+        { "name": "hr_description", "type": "Memo" }
+      ]
+    }
+  ]
+}

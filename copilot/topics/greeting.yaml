@@ -1,0 +1,26 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    displayName: Greeting Topic
+    triggerQueries:
+      - hello
+      - hi
+      - hey
+      - good morning
+      - welcome
+  actions:
+    - kind: SendActivity
+      id: sendGreeting
+      activity: "Hello {Global.gv_EmployeeName}! Welcome to Enterprise HR Copilot. How may I assist you today?"
+    - kind: Question
+      id: quickPrompt
+      alwaysPrompt: false
+      variable: initChoice
+      prompt: "Choose a quick action or type your question below:"
+      options:
+        - Leave Balance
+        - July Payslip
+        - Password Reset
+        - HR Policy Search

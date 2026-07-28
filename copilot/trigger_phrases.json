@@ -1,0 +1,43 @@
+{
+  "topics": [
+    {
+      "topic_id": "greeting",
+      "name": "Greeting Topic",
+      "phrases": ["hello", "hi", "hey", "good morning", "good afternoon", "welcome", "start chat", "help me"]
+    },
+    {
+      "topic_id": "leave_balance",
+      "name": "Leave Balance Topic",
+      "phrases": [
+        "leave balance", "remaining leave", "how many leaves", "my leaves", "vacation balance",
+        "paid leave count", "sick leave remaining", "annual leave status", "casual leave balance"
+      ]
+    },
+    {
+      "topic_id": "payroll",
+      "name": "Payroll Topic",
+      "phrases": [
+        "payroll", "salary date", "payslip download", "paystub", "my salary", "tax deduction",
+        "net pay", "allowances breakdown", "monthly payout", "bonus credit"
+      ]
+    },
+    {
+      "topic_id": "password_reset",
+      "name": "Password Reset Topic",
+      "phrases": [
+        "password reset", "reset password", "forgot password", "unlock account", "mfa reset",
+        "active directory password", "entra id login issue", "change password"
+      ]
+    },
+    {
+      "topic_id": "laptop_request",
+      "name": "Hardware Laptop Request",
+      "phrases": ["laptop request", "new laptop", "hardware upgrade", "macbook request", "surface laptop request", "broken computer"]
+    },
+    {
+      "topic_id": "escalation",
+      "name": "Escalation to Human Agent",
+      "phrases": ["talk to human", "speak to hr agent", "representative", "connect with HR manager", "escalate ticket", "agent handoff"]
+    }
+  ]
+}

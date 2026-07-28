@@ -1,0 +1,70 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "triggers": {
+    "When_a_Copilot_Leave_Request_is_Received": {
+      "type": "Request",
+      "kind": "Http",
+      "inputs": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "EmployeeID": { "type": "string" },
+            "LeaveType": { "type": "string" },
+            "StartDate": { "type": "string" },
+            "EndDate": { "type": "string" },
+            "Reason": { "type": "string" }
+          },
+          "required": ["EmployeeID", "LeaveType", "StartDate", "EndDate"]
+        }
+      }
+    }
+  },
+  "actions": {
+    "Start_and_wait_for_Manager_Approval": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": { "connection": { "name": "@parameters('$connections')['approvals']['connectionId']" } },
+        "method": "post",
+        "path": "/v2/approvals",
+        "body": {
+          "approvalType": "ApproveReject",
+          "title": "Leave Request Approval for @{triggerBody()?['EmployeeID']}",
+          "assignedTo": "manager.engineering@enterprise.com",
+          "details": "Leave Type: @{triggerBody()?['LeaveType']}\nStart Date: @{triggerBody()?['StartDate']}\nEnd Date: @{triggerBody()?['EndDate']}\nReason: @{triggerBody()?['Reason']}"
+        }
+      }
+    },
+    "Condition_Check_Approval_Outcome": {
+      "type": "If",
+      "expression": {
+        "equals": ["@body('Start_and_wait_for_Manager_Approval')?['outcome']", "Approve"]
+      },
+      "actions": {
+        "Update_Dataverse_Leave_Balance": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "method": "patch",
+            "path": "/v9.2/hr_leavebalances(@{triggerBody()?['EmployeeID']})"
+          }
+        },
+        "Post_Teams_Confirmation_Message": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "method": "post",
+            "path": "/v3/teams/chat/messages"
+          }
+        }
+      },
+      "else": {
+        "Send_Rejection_Email_Notification": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "method": "post",
+            "path": "/v2/email/send"
+          }
+        }
+      }
+    }
+  }
+}

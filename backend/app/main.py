@@ -1,6 +1,14 @@
 import uvicorn
 import os
+import sys
 import time
+from pathlib import Path
+
+# Add project root directory (parent of backend) to sys.path so top-level packages like 'agents', 'llm', 'rag', 'database' can be imported
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, FileResponse

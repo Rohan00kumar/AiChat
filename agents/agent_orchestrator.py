@@ -1,4 +1,5 @@
 from typing import Dict, Any, List
+from agents.doc_search_agent import doc_search_agent
 
 class AgentOrchestrator:
     """Master Supervisor & Intent Router Agent for Enterprise AI HR Platform covering Enterprise Policies & General Knowledge Queries."""
@@ -23,15 +24,6 @@ class AgentOrchestrator:
                         {"title": "RAG Benefit", "value": "Multi-hop zero hallucination"}
                     ]
                 }
-            }
-
-        elif any(w in q for w in ["what is ai", "artificial intelligence", "what is llm", "machine learning", "quantum computing", "tell me about"]):
-            return {
-                "agent": "GeneralKnowledgeAgent",
-                "intent": "General_AI_Technology_Query",
-                "reply": f"Hello {emp_name}! Artificial Intelligence (AI) and Large Language Models (LLMs) process natural language using deep neural networks trained on vast datasets.\n\nIn this Enterprise Copilot Platform, AI is integrated with RAG (Retrieval-Augmented Generation) and Multi-Agent Orchestration to answer questions dynamically from company data and open knowledge networks.",
-                "confidence": 0.98,
-                "sources": ["Open Knowledge Base & LLM Engine"]
             }
 
         # 2. ALL COMPANY POLICIES
@@ -95,15 +87,6 @@ class AgentOrchestrator:
                 }
             }
 
-        elif any(w in q for w in ["leave policy", "leave rules", "sick leave policy", "carry forward"]):
-            return {
-                "agent": "PolicyAgent",
-                "intent": "Leave_Policy_Query",
-                "reply": "According to the Enterprise Leave Policy 2026:\n• Employees receive 20 Annual Leaves, 10 Sick Leaves, and 7 Casual Leaves annually.\n• Maximum 5 unused Annual Leaves can be carried forward to Q1 of next year.\n• Medical certificates are required for sick leave exceeding 3 consecutive business days.",
-                "confidence": 0.96,
-                "sources": ["HR Leave Policy Manual 2026"]
-            }
-
         # 6. PAYROLL / SALARY / PAYSLIP
         elif any(w in q for w in ["payroll", "salary", "payslip", "paystub", "basic salary", "net pay", "allowances", "tax"]):
             return {
@@ -123,35 +106,8 @@ class AgentOrchestrator:
                 }
             }
 
-        # 7. INSURANCE & MEDICAL BENEFITS
-        elif any(w in q for w in ["insurance", "medical", "health insurance", "mediclaim"]):
-            return {
-                "agent": "InsuranceAgent",
-                "intent": "Insurance_Query",
-                "reply": "Your Enterprise Group Health Insurance coverage includes:\n• Self + Spouse + Up to 2 Children up to ₹5,00,000 floater coverage per annum.\n• 100% cashless hospitalization at 6,000+ network hospitals nationwide.",
-                "confidence": 0.97,
-                "sources": ["Group Health Policy 2026"]
-            }
-
-        # 8. TRAVEL & EXPENSE POLICY
-        elif any(w in q for w in ["travel", "travel policy", "flight", "per diem", "concur"]):
-            return {
-                "agent": "PolicyAgent",
-                "intent": "Travel_Policy_Query",
-                "reply": "Global Travel & Expense Policy 2026:\n• Business travel requires Director approval 7 days prior.\n• Daily Per Diem: ₹3,500 (Domestic) / $85 (International).\n• Expense claims must be submitted via SAP Concur within 15 days of travel completion.",
-                "confidence": 0.96,
-                "sources": ["Travel & Expense Handbook 2026"]
-            }
-
-        # 9. GENERAL / DEFAULT RAG SEARCH
+        # 7. DYNAMIC RAG & OPEN KNOWLEDGE SEARCH FOR ALL GENERAL & UNMATCHED QUERIES
         else:
-            return {
-                "agent": "DocumentSearchAgent",
-                "intent": "RAG_Knowledge_Search",
-                "reply": f"Regarding your query '{message}' (General & Policy Knowledge): According to Enterprise Knowledge Repository, comprehensive guidelines are documented in SharePoint. You can ask about Leave, Salary, WFH, POSH, IT Security, or General Topics!",
-                "confidence": 0.92,
-                "sources": ["Enterprise Knowledge Base & Policy Repository"],
-                "adaptive_card": None
-            }
+            return await doc_search_agent.process(query, user_context)
 
 agent_orchestrator = AgentOrchestrator()

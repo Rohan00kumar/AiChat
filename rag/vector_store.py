@@ -1,8 +1,10 @@
+import math
+import re
 from typing import List, Dict, Tuple
 from rag.embeddings import embedding_generator
 
 class VectorStore:
-    """In-memory Vector Store with Cosine Similarity Search for RAG context retrieval."""
+    """In-memory Hybrid Vector & Keyword Store with Cosine Similarity Search for RAG context retrieval."""
 
     def __init__(self):
         self.documents: List[Dict] = []
@@ -20,12 +22,42 @@ class VectorStore:
         if not self.documents:
             return []
 
-        query_vector = embedding_generator.get_embedding(query)
+        # Acronym expansion for domain-specific terms
+        acronym_map = {
+            "wfh": "work from home remote ergonomic",
+            "posh": "prevention sexual harassment icc",
+            "eap": "mental health counseling lyra",
+            "mfa": "multi factor authentication security entra",
+            "okr": "objectives key results appraisal rating performance"
+        }
+        
+        expanded_query = query.lower()
+        for key, val in acronym_map.items():
+            if key in expanded_query:
+                expanded_query += f" {val}"
+
+        query_vector = embedding_generator.get_embedding(expanded_query)
+        query_words = set(re.findall(r'\w+', expanded_query.lower()))
+        
+        # Stop words to ignore in keyword matching
+        stop_words = {"what", "is", "the", "for", "and", "a", "an", "in", "to", "how", "does", "my", "of", "can", "i"}
+        keywords = query_words - stop_words
+
         scored_docs = []
 
         for doc in self.documents:
-            score = self._cosine_similarity(query_vector, doc["vector"])
-            scored_docs.append((doc, score))
+            vec_score = self._cosine_similarity(query_vector, doc["vector"])
+            
+            # Hybrid Keyword score
+            doc_words = set(re.findall(r'\w+', doc["content"].lower()))
+            if keywords:
+                overlap = len(keywords.intersection(doc_words)) / len(keywords)
+            else:
+                overlap = 0.0
+                
+            # Combined hybrid score (70% Vector + 30% Keyword overlap)
+            final_score = (vec_score * 0.7) + (overlap * 0.3)
+            scored_docs.append((doc, final_score))
 
         scored_docs.sort(key=lambda x: x[1], reverse=True)
         return scored_docs[:top_k]
@@ -36,5 +68,4 @@ class VectorStore:
         mag2 = math.sqrt(sum(b * b for b in vec2)) or 1.0
         return dot_product / (mag1 * mag2)
 
-import math
 vector_store = VectorStore()

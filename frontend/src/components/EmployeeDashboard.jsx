@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { 
   fetchLeaveBalance, applyLeaveRequest, createTicketRequest, 
-  fetchManagerInfo, fetchTeamMembers, fetchPendingTeamLeaves, approveTeamLeave, fetchOpenTickets 
+  fetchManagerInfo, fetchTeamMembers, fetchPendingTeamLeaves, approveTeamLeave, fetchOpenTickets, downloadDocument 
 } from '../services/api';
 import { 
   Calendar, IndianRupee, Clock, ShieldCheck, CheckCircle2, AlertCircle, 
@@ -107,6 +107,95 @@ const EmployeeDashboard = ({ setActiveTab }) => {
     const res = await approveTeamLeave(reqId, user?.employee_code || 'EMP-10005');
     setPendingLeaves(prev => prev.map(item => item.request_id === reqId ? { ...item, status: 'Approved' } : item));
     showNotification(res.message || `Leave request ${reqId} approved!`);
+  };
+
+  const handleApplyLeave = async (e) => {
+    e.preventDefault();
+    if (!startDate || !endDate) {
+      showNotification('Please select valid start and end dates.', 'error');
+      return;
+    }
+
+    setIsSubmitting(true);
+    const result = await applyLeaveRequest({
+      leave_type: leaveType,
+      start_date: startDate,
+      end_date: endDate,
+      reason: leaveReason
+    }, user?.employee_code || 'EMP-10024');
+
+    setIsSubmitting(false);
+    setIsLeaveModalOpen(false);
+
+    if (leaveType === 'Annual Leave') {
+      setLeaveBalance(prev => ({ ...prev, annual: Math.max(0, prev.annual - 1) }));
+    } else if (leaveType === 'Sick Leave') {
+      setLeaveBalance(prev => ({ ...prev, sick: Math.max(0, prev.sick - 1) }));
+    } else {
+      setLeaveBalance(prev => ({ ...prev, casual: Math.max(0, prev.casual - 1) }));
+    }
+
+    const newReq = {
+      request_id: result.request_id || ('REQ-2026-' + Math.floor(1000 + Math.random() * 9000)),
+      employee_code: user?.employee_code || 'EMP-10024',
+      employee_name: user?.full_name || 'Rohan Sharma',
+      leave_type: leaveType,
+      start_date: startDate,
+      end_date: endDate,
+      total_days: 1.0,
+      reason: leaveReason || 'Personal work',
+      status: 'Pending'
+    };
+    setPendingLeaves(prev => [newReq, ...prev]);
+
+    showNotification(result.message || 'Leave request submitted successfully for Manager approval!');
+    setStartDate('');
+    setEndDate('');
+    setLeaveReason('');
+  };
+
+  const handleCreateTicket = async (e) => {
+    e.preventDefault();
+    if (!ticketSubject || !ticketDesc) {
+      showNotification('Please provide a subject and description for the ticket.', 'error');
+      return;
+    }
+
+    setIsSubmitting(true);
+    const res = await createTicketRequest({
+      category: ticketCategory,
+      priority: ticketPriority,
+      subject: ticketSubject,
+      description: ticketDesc
+    }, user?.employee_code || 'EMP-10024');
+
+    setIsSubmitting(false);
+    setIsTicketModalOpen(false);
+
+    const newTicket = {
+      id: res.ticket_number || ('TKT-2026-' + Math.floor(1000 + Math.random() * 9000)),
+      ticket_number: res.ticket_number || ('TKT-2026-' + Math.floor(1000 + Math.random() * 9000)),
+      employee_code: user?.employee_code || 'EMP-10024',
+      employee_name: user?.full_name || 'Rohan Sharma',
+      category: ticketCategory,
+      priority: ticketPriority,
+      subject: ticketSubject,
+      status: 'Open',
+      assignedTo: 'Priya Patel (HR Lead)',
+      assigned_to: 'Priya Patel (HR Lead)',
+      createdAt: new Date().toISOString().split('T')[0]
+    };
+
+    setTickets(prev => [newTicket, ...prev]);
+    setOpenTicketsQueue(prev => [newTicket, ...prev]);
+    showNotification(`HR Ticket ${newTicket.ticket_number} created successfully!`);
+    setTicketSubject('');
+    setTicketDesc('');
+  };
+
+  const handleDownloadPayslip = (month) => {
+    const filename = downloadDocument('Payslip', month, user);
+    showNotification(`Downloaded ${filename} successfully!`);
   };
 
   return (

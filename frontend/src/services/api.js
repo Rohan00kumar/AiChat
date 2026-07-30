@@ -345,6 +345,47 @@ const getOfflineIntelligentAnswer = (message, sessionId) => {
   };
 };
 
+export const downloadFileBlob = (filename, contentText, mimeType = 'text/plain;charset=utf-8') => {
+  const blob = new Blob([contentText], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+};
+
+export const downloadDocument = (docType, title = 'Statement', user = null) => {
+  const empName = user?.full_name || 'Rohan Sharma';
+  const empCode = user?.employee_code || 'EMP-10024';
+  const dept = user?.department || 'Engineering';
+  const timestamp = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  let filename = `${docType.replace(/\s+/g, '_')}_${empCode}.txt`;
+  let content = `========================================================\nENTERPRISE HR COPILOT PLATFORM - OFFICIAL DOCUMENT\n========================================================\nDocument Type:  ${docType.toUpperCase()}\nEmployee Name:  ${empName}\nEmployee Code:  ${empCode}\nDepartment:     ${dept}\nIssued Date:    ${timestamp}\nStatus:         OFFICIALLY VERIFIED & DIGITALLY SIGNED\n--------------------------------------------------------\n`;
+
+  if (docType.toLowerCase().includes('payslip') || docType.toLowerCase().includes('salary')) {
+    filename = `Payslip_${title.replace(/\s+/g, '_')}_${empCode}.txt`;
+    content += `Pay Period:     ${title}\nBasic Salary:   ₹95,000.00\nHRA Allowance:  ₹38,000.00\nSpecial Allow:  ₹17,000.00\nGross Salary:   ₹1,50,000.00\nDeductions:    -₹20,000.00\nNET PAYOUT:     ₹1,30,000.00 (Credited July 28, 2026)\n`;
+  } else if (docType.toLowerCase().includes('form-16') || docType.toLowerCase().includes('tax')) {
+    filename = `Form16_Tax_Certificate_2026_${empCode}.txt`;
+    content += `Assessment Year: 2026-2027\nGross Salary:    ₹18,00,000.00\nTotal Deductions: ₹2,40,000.00\nTax Paid (TDS):  ₹1,80,000.00\nPAN Number:      ABCDE1234F\nStatus:          Deposited with Income Tax Dept\n`;
+  } else if (docType.toLowerCase().includes('insurance') || docType.toLowerCase().includes('card')) {
+    filename = `Medical_Insurance_Ecard_2026_${empCode}.txt`;
+    content += `Policy Number:   POL-2026-GH-8812\nInsurer:         National Insurance Corp\nCoverage Amount: ₹5,00,000 (Family Floater)\nBeneficiaries:   Self + Spouse + 2 Dependent Children\nCashless Status: ACTIVE across 6,000+ Hospitals\n`;
+  } else {
+    filename = `Enterprise_Corporate_Policy_Handbook_2026.txt`;
+    content += `Handbook Title: Enterprise Global Policy Manual 2026\nSections Included:\n1. Leave & Attendance Policy (20 Annual, 10 Sick, 7 Casual)\n2. Hybrid WFH Policy (₹25,000 Allowance)\n3. POSH & Workplace Safety Policy\n4. Travel Per Diem (₹3,500 Domestic / $85 International)\n5. IT & Data Protection Rules\n`;
+  }
+
+  content += `========================================================\nDigitally signed & authorized by Enterprise HR System.\n========================================================`;
+  
+  downloadFileBlob(filename, content);
+  return filename;
+};
+
 export const fetchAdminAnalytics = async () => {
   try {
     const res = await api.get('/admin/analytics');

@@ -284,8 +284,11 @@ const CopilotChat = () => {
                 {msg.card && (
                   <AdaptiveCardRenderer
                     card={msg.card}
+                    user={user}
                     onCardAction={(action) => {
-                      if (action.title) {
+                      if (action.isDownload) {
+                        showToast(`Downloaded ${action.downloadedFile || 'document'} successfully!`);
+                      } else if (action.title) {
                         handleSendMessage(action.title);
                       }
                     }}

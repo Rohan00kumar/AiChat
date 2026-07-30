@@ -1,14 +1,27 @@
 import React from 'react';
-import { FileText, ExternalLink, CheckCircle2, ArrowRight } from 'lucide-react';
+import { FileText, Download, ExternalLink, ArrowRight } from 'lucide-react';
+import { downloadDocument } from '../services/api';
 
-const AdaptiveCardRenderer = ({ card, onCardAction }) => {
+const AdaptiveCardRenderer = ({ card, onCardAction, user }) => {
   if (!card) return null;
 
   const handleActionClick = (action) => {
+    const titleLower = (action.title || '').toLowerCase();
+    
+    // Check if action is a document download
+    if (titleLower.includes('download') || titleLower.includes('payslip') || titleLower.includes('form-16') || titleLower.includes('e-card') || titleLower.includes('pdf')) {
+      const downloadedFile = downloadDocument(action.title, card.title || 'Document', user);
+      if (onCardAction) {
+        onCardAction({ ...action, isDownload: true, downloadedFile });
+      }
+      return;
+    }
+
     if (onCardAction) {
       onCardAction(action);
     }
-    if (action.url && action.url.startsWith('http')) {
+
+    if (action.url && action.url.startsWith('http') && !action.url.includes('sharepoint')) {
       window.open(action.url, '_blank', 'noopener,noreferrer');
     }
   };
@@ -40,21 +53,26 @@ const AdaptiveCardRenderer = ({ card, onCardAction }) => {
       {/* Card Actions / Interactive Buttons */}
       {card.actions && (
         <div className="mt-3 pt-2 flex flex-wrap gap-2 border-t border-slate-100 dark:border-slate-800">
-          {card.actions.map((act, aIdx) => (
-            <button
-              key={aIdx}
-              type="button"
-              onClick={() => handleActionClick(act)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-semibold shadow-sm transition-all cursor-pointer"
-            >
-              <span>{act.title}</span>
-              {act.url && act.url.startsWith('http') ? (
-                <ExternalLink className="w-3 h-3" />
-              ) : (
-                <ArrowRight className="w-3 h-3" />
-              )}
-            </button>
-          ))}
+          {card.actions.map((act, aIdx) => {
+            const isDL = (act.title || '').toLowerCase().includes('download') || (act.title || '').toLowerCase().includes('pdf');
+            return (
+              <button
+                key={aIdx}
+                type="button"
+                onClick={() => handleActionClick(act)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-semibold shadow-sm transition-all cursor-pointer"
+              >
+                <span>{act.title}</span>
+                {isDL ? (
+                  <Download className="w-3.5 h-3.5 text-blue-200" />
+                ) : act.url && act.url.startsWith('http') ? (
+                  <ExternalLink className="w-3 h-3" />
+                ) : (
+                  <ArrowRight className="w-3 h-3" />
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

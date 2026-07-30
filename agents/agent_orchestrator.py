@@ -2,14 +2,124 @@ from typing import Dict, Any, List
 from agents.doc_search_agent import doc_search_agent
 
 class AgentOrchestrator:
-    """Master Supervisor & Intent Router Agent for Enterprise AI HR Platform covering Enterprise Policies & General Knowledge Queries."""
+    """Master Supervisor & Intent Router Agent for Enterprise AI HR Platform covering Enterprise Policies, Role-Based Interconnected Queries & Knowledge Graph."""
 
     async def route_and_execute(self, query: str, user_context: Dict[str, Any]) -> Dict[str, Any]:
         q = query.lower().strip()
         emp_name = user_context.get("full_name", "Rohan Sharma")
+        role = user_context.get("role_name", "Employee")
+        emp_code = user_context.get("employee_code", "EMP-10024")
 
-        # 1. GENERAL KNOWLEDGE QUESTIONS & KNOWLEDGE GRAPH EXPLANATIONS
-        if any(w in q for w in ["knowledge graph", "graph rag", "kg", "how graph works", "triplet"]):
+        # 1. REPORTING MANAGER & HIERARCHY QUERY
+        if any(w in q for w in ["who is my manager", "my manager", "reporting manager", "my team lead", "who do i report to"]):
+            if emp_code == "EMP-10024" or role == "Employee":
+                mgr_name = "Amit Verma"
+                mgr_title = "Engineering Director"
+                mgr_email = "amit.verma@enterprise.com"
+            elif emp_code == "EMP-10005" or role == "Manager":
+                mgr_name = "Global HR Admin"
+                mgr_title = "VP of Global HR & Operations"
+                mgr_email = "admin.hr@enterprise.com"
+            else:
+                mgr_name = "Global HR Admin"
+                mgr_title = "VP of Global HR & Operations"
+                mgr_email = "admin.hr@enterprise.com"
+
+            return {
+                "agent": "HRAgent",
+                "intent": "Manager_Info_Query",
+                "reply": f"Hello {emp_name}, your designated Reporting Manager is **{mgr_name}** ({mgr_title}).\n\nContact: {mgr_email}\nDepartment: Engineering / Global HR\nApproval Rights: Leave Applications, Expense Claims, IT Equipment Refresh.",
+                "confidence": 0.99,
+                "sources": ["Microsoft Entra ID Org Directory"],
+                "adaptive_card": {
+                    "title": "Reporting Manager Profile",
+                    "facts": [
+                        {"title": "Manager Name", "value": mgr_name},
+                        {"title": "Designation", "value": mgr_title},
+                        {"title": "Email", "value": mgr_email},
+                        {"title": "Approval Status", "value": "Active Approver"}
+                    ]
+                }
+            }
+
+        # 2. MANAGER: TEAM MEMBERS & DIRECT REPORTS
+        elif any(w in q for w in ["who reports to me", "my team", "team members", "direct reports", "my direct reports"]):
+            return {
+                "agent": "ManagerAgent",
+                "intent": "Team_Members_Query",
+                "reply": f"Hello {emp_name} ({role}), here are your active direct reports and team members in Engineering:\n\n1. **Rohan Sharma** (EMP-10024) - Senior Software Engineer | Status: Active | Leave: 14 Days Remaining\n2. **Priya Patel** (EMP-10010) - HR Business Partner | Status: Active | Tickets Handled: 24\n3. **Global HR Admin** (EMP-10001) - VP HR & Ops | Status: Executive Lead",
+                "confidence": 0.99,
+                "sources": ["Entra ID Org Chart & Team Roster"],
+                "adaptive_card": {
+                    "title": "Engineering Team Roster",
+                    "facts": [
+                        {"title": "Direct Report 1", "value": "Rohan Sharma (Sr. SE)"},
+                        {"title": "Direct Report 2", "value": "Priya Patel (HR Lead)"},
+                        {"title": "Total Team Count", "value": "3 Active Members"}
+                    ]
+                }
+            }
+
+        # 3. MANAGER / HR: PENDING TEAM LEAVE REQUESTS & APPROVALS
+        elif any(w in q for w in ["pending leave", "team leave", "leave approval", "approve leave", "team leaves"]):
+            return {
+                "agent": "LeaveAgent",
+                "intent": "Pending_Team_Leaves_Query",
+                "reply": f"Team Leave Request Queue for Manager/HR Approval ({emp_name}):\n\n• **Request REQ-2026-9812**: Rohan Sharma (EMP-10024)\n  Type: Casual Leave | Dates: Sept 01, 2026 (1 Day)\n  Reason: Personal work & family errand\n  Status: ⏳ Pending Your Approval",
+                "confidence": 0.98,
+                "sources": ["Enterprise Leave Approval Gateway"],
+                "adaptive_card": {
+                    "title": "Pending Leave Approval - REQ-2026-9812",
+                    "facts": [
+                        {"title": "Applicant", "value": "Rohan Sharma (EMP-10024)"},
+                        {"title": "Leave Type", "value": "Casual Leave (1 Day)"},
+                        {"title": "Dates", "value": "2026-09-01"},
+                        {"title": "Current Status", "value": "Pending Approval"}
+                    ],
+                    "actions": [
+                        {"title": "Approve Leave", "url": "http://localhost:5173#approve-leave"}
+                    ]
+                }
+            }
+
+        # 4. HR / ADMIN: OPEN TICKETS QUEUE
+        elif any(w in q for w in ["open ticket", "all tickets", "ticket queue", "pending tickets", "hr tickets"]):
+            return {
+                "agent": "HRAgent",
+                "intent": "Open_Tickets_Query",
+                "reply": f"Company Open HR & IT Ticket Queue (Access Granted: {role} - {emp_name}):\n\n1. 🎟️ **TKT-2026-0101**: Rohan Sharma - *Tax Deduction Query July Paystub* (Priority: Medium | Status: Open)\n2. 🎟️ **TKT-2026-0089**: Amit Verma - *MacBook Pro M3 Max Refresh Approval* (Priority: High | Status: In Progress)",
+                "confidence": 0.99,
+                "sources": ["ServiceNow / HR Ticketing Engine"],
+                "adaptive_card": {
+                    "title": "Active HR Ticket Desk Summary",
+                    "facts": [
+                        {"title": "Total Open", "value": "2 Active Tickets"},
+                        {"title": "Assigned HR Lead", "value": "Priya Patel"},
+                        {"title": "SLA Compliance", "value": "100% On Track"}
+                    ]
+                }
+            }
+
+        # 5. ADMIN / HR: COMPANY PAYROLL & EXPENDITURE OVERVIEW
+        elif any(w in q for w in ["company payroll", "total payroll", "payroll expense", "payroll overview"]):
+            return {
+                "agent": "PayrollAgent",
+                "intent": "Company_Payroll_Overview_Query",
+                "reply": f"Global Corporate Payroll Overview for July 2026 (Authorized for {role}):\n\n• **Total Expenditure**: ₹4,85,000.00 / month\n• **Processed Payslips**: 4 / 4 Employees\n• **Deductions & Taxes Credited**: ₹80,000.00\n• **Payout Date**: July 28, 2026 (Completed)",
+                "confidence": 0.99,
+                "sources": ["SAP Enterprise Finance Engine"],
+                "adaptive_card": {
+                    "title": "July 2026 Enterprise Payroll Report",
+                    "facts": [
+                        {"title": "Total Monthly Payout", "value": "₹4,85,000.00"},
+                        {"title": "TDS & PF Deposit", "value": "₹80,000.00"},
+                        {"title": "Status", "value": "Disbursed 100%"}
+                    ]
+                }
+            }
+
+        # 6. GENERAL KNOWLEDGE QUESTIONS & KNOWLEDGE GRAPH EXPLANATIONS
+        elif any(w in q for w in ["knowledge graph", "graph rag", "kg", "how graph works", "triplet"]):
             return {
                 "agent": "KnowledgeGraphAgent",
                 "intent": "General_Knowledge_Graph_Query",
@@ -26,7 +136,7 @@ class AgentOrchestrator:
                 }
             }
 
-        # 2. ALL COMPANY POLICIES
+        # 7. ALL COMPANY POLICIES
         elif any(w in q for w in ["all policies", "company policies", "list policies", "policy list", "what policies"]):
             return {
                 "agent": "PolicyAgent",
@@ -48,7 +158,7 @@ class AgentOrchestrator:
                 }
             }
 
-        # 3. POSH / WORKPLACE HARASSMENT POLICY
+        # 8. POSH / WORKPLACE HARASSMENT POLICY
         elif any(w in q for w in ["posh", "harassment", "prevention of sexual harassment", "icc", "workplace safety"]):
             return {
                 "agent": "PolicyAgent",
@@ -58,7 +168,7 @@ class AgentOrchestrator:
                 "sources": ["Enterprise POSH Policy Handbook 2026"]
             }
 
-        # 4. TERMINATION & RESIGNATION POLICY
+        # 9. TERMINATION & RESIGNATION POLICY
         elif any(w in q for w in ["notice period", "resignation", "termination", "severance", "exit policy"]):
             return {
                 "agent": "PolicyAgent",
@@ -68,16 +178,16 @@ class AgentOrchestrator:
                 "sources": ["HR Separation & Exit Policy 2026"]
             }
 
-        # 5. LEAVE BALANCE & LEAVE POLICY
+        # 10. LEAVE BALANCE & LEAVE POLICY
         elif any(w in q for w in ["leave balance", "remaining leave", "how many leaves", "my leaves"]):
             return {
                 "agent": "LeaveAgent",
                 "intent": "Leave_Balance_Query",
-                "reply": f"Hello {emp_name}, here is your current leave balance for 2026. You have 14 Annual Leaves remaining out of 20.",
+                "reply": f"Hello {emp_name}, here is your personal leave balance statement for 2026. You have 14 Annual Leaves remaining out of 20.",
                 "confidence": 0.98,
                 "sources": ["Enterprise Leave System 2026"],
                 "adaptive_card": {
-                    "title": "Leave Balance 2026",
+                    "title": f"Leave Balance 2026 ({emp_name})",
                     "facts": [
                         {"title": "Annual Leave Remaining", "value": "14 Days (Used: 6)"},
                         {"title": "Sick Leave Remaining", "value": "8 Days (Used: 2)"},
@@ -87,27 +197,29 @@ class AgentOrchestrator:
                 }
             }
 
-        # 6. PAYROLL / SALARY / PAYSLIP
+        # 11. PAYROLL / SALARY / PAYSLIP
         elif any(w in q for w in ["payroll", "salary", "payslip", "paystub", "basic salary", "net pay", "allowances", "tax"]):
+            salary_str = "₹2,08,000.00" if role in ["Manager", "Admin"] else "₹1,30,000.00"
+            gross_str = "₹2,40,000.00" if role in ["Manager", "Admin"] else "₹1,50,000.00"
             return {
                 "agent": "PayrollAgent",
                 "intent": "Payroll_Query",
-                "reply": f"Your July 2026 net salary of ₹1,30,000.00 was processed and credited on July 28, 2026.\n\nGross Salary: ₹1,50,000.00\nDeductions (TDS & PF): ₹20,000.00\nNet Credited: ₹1,30,000.00",
+                "reply": f"Hello {emp_name}, your July 2026 net salary of {salary_str} was processed and credited on July 28, 2026.\n\nGross Salary: {gross_str}\nDeductions (TDS & PF): ₹32,000.00\nNet Credited: {salary_str}",
                 "confidence": 0.99,
                 "sources": ["SAP Payroll Microservice"],
                 "adaptive_card": {
-                    "title": "July 2026 Payslip Statement",
+                    "title": f"July 2026 Payslip Statement ({emp_name})",
                     "facts": [
-                        {"title": "Basic Salary", "value": "₹95,000.00"},
-                        {"title": "House Rent Allowance (HRA)", "value": "₹38,000.00"},
-                        {"title": "PF & Tax Deductions", "value": "-₹20,000.00"},
-                        {"title": "Net Salary Credited", "value": "₹1,30,000.00"}
+                        {"title": "Net Salary Credited", "value": salary_str},
+                        {"title": "Payout Date", "value": "July 28, 2026"},
+                        {"title": "Tax Status", "value": "TDS Deposited"}
                     ]
                 }
             }
 
-        # 7. DYNAMIC RAG & OPEN KNOWLEDGE SEARCH FOR ALL GENERAL & UNMATCHED QUERIES
+        # 12. DYNAMIC RAG & OPEN KNOWLEDGE SEARCH FOR ALL GENERAL & UNMATCHED QUERIES
         else:
             return await doc_search_agent.process(query, user_context)
 
 agent_orchestrator = AgentOrchestrator()
+

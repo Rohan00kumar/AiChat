@@ -53,22 +53,20 @@ const Navbar = ({ activeTab, setActiveTab, onOpenLogin }) => {
               }`}
             >
               <LayoutDashboard className="w-4 h-4" />
-              <span>Employee Portal</span>
+              <span>User Workspace</span>
             </button>
 
-            {(user?.role_name === 'HR' || user?.role_name === 'Admin') && (
-              <button
-                onClick={() => setActiveTab('admin')}
-                className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 ${
-                  activeTab === 'admin'
-                    ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <BarChart2 className="w-4 h-4" />
-                <span>Admin Analytics</span>
-              </button>
-            )}
+            <button
+              onClick={() => setActiveTab('admin')}
+              className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 ${
+                activeTab === 'admin'
+                  ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <BarChart2 className="w-4 h-4" />
+              <span>Admin & Analytics</span>
+            </button>
           </nav>
 
           {/* Right Actions (Theme & Role Switcher) */}
@@ -86,7 +84,7 @@ const Navbar = ({ activeTab, setActiveTab, onOpenLogin }) => {
               className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-bold border border-blue-500/20 transition-all"
             >
               <ShieldCheck className="w-4 h-4" />
-              <span className="hidden xs:inline">Role:</span> {user?.role_name || 'Employee'}
+              <span className="hidden xs:inline">{user?.full_name?.split(' ')[0]}:</span> {user?.role_name || 'Employee'}
             </button>
           </div>
 
@@ -112,27 +110,25 @@ const Navbar = ({ activeTab, setActiveTab, onOpenLogin }) => {
           }`}
         >
           <LayoutDashboard className="w-5 h-5" />
-          <span>Portal</span>
+          <span>Workspace</span>
         </button>
 
-        {(user?.role_name === 'HR' || user?.role_name === 'Admin') && (
-          <button
-            onClick={() => setActiveTab('admin')}
-            className={`flex flex-col items-center gap-1 p-1 text-[10px] font-medium transition-all ${
-              activeTab === 'admin' ? 'text-blue-600 dark:text-blue-400 scale-105' : 'text-slate-400'
-            }`}
-          >
-            <BarChart2 className="w-5 h-5" />
-            <span>Analytics</span>
-          </button>
-        )}
+        <button
+          onClick={() => setActiveTab('admin')}
+          className={`flex flex-col items-center gap-1 p-1 text-[10px] font-medium transition-all ${
+            activeTab === 'admin' ? 'text-blue-600 dark:text-blue-400 scale-105' : 'text-slate-400'
+          }`}
+        >
+          <BarChart2 className="w-5 h-5" />
+          <span>Analytics</span>
+        </button>
 
         <button
           onClick={onOpenLogin}
           className="flex flex-col items-center gap-1 p-1 text-[10px] font-medium text-slate-400 hover:text-blue-500"
         >
           <UserCheck className="w-5 h-5" />
-          <span>SSO Role</span>
+          <span>Role</span>
         </button>
       </nav>
     </>

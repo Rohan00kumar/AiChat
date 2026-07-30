@@ -32,8 +32,74 @@ const getOfflineIntelligentAnswer = (message, sessionId) => {
   let sources = ["Enterprise HR Knowledge System"];
   let card = null;
 
+  // 0. REPORTING MANAGER & HIERARCHY
+  if (q.includes("who is my manager") || q.includes("my manager") || q.includes("reporting manager") || q.includes("who do i report to")) {
+    reply = "Your Reporting Manager is **Amit Verma** (Engineering Director).\n\nEmail: amit.verma@enterprise.com\nDepartment: Engineering\nApproval Scope: Leave Applications, Laptop Refreshes, Expense Reimbursements.";
+    agent_used = "HRAgent";
+    intent_detected = "Manager_Info_Query";
+    sources = ["Microsoft Entra ID Org Directory"];
+    card = {
+      title: "Reporting Manager Profile",
+      facts: [
+        { title: "Manager Name", value: "Amit Verma" },
+        { title: "Designation", value: "Engineering Director" },
+        { title: "Email", value: "amit.verma@enterprise.com" }
+      ]
+    };
+  }
+  // 0.01 MANAGER: TEAM MEMBERS & DIRECT REPORTS
+  else if (q.includes("who reports to me") || q.includes("my team") || q.includes("team members") || q.includes("direct reports")) {
+    reply = "Here are your active direct reports in Engineering:\n\n1. **Rohan Sharma** (EMP-10024) - Senior Software Engineer | Status: Active | Leave: 14 Days Remaining\n2. **Priya Patel** (EMP-10010) - HR Business Partner | Status: Active | Tickets Handled: 24\n3. **Global HR Admin** (EMP-10001) - VP HR & Ops | Status: Executive Lead";
+    agent_used = "ManagerAgent";
+    intent_detected = "Team_Members_Query";
+    sources = ["Entra ID Org Chart & Team Roster"];
+    card = {
+      title: "Engineering Team Roster",
+      facts: [
+        { title: "Direct Report 1", value: "Rohan Sharma (Sr. SE)" },
+        { title: "Direct Report 2", value: "Priya Patel (HR Lead)" },
+        { title: "Team Members", value: "3 Active" }
+      ]
+    };
+  }
+  // 0.02 MANAGER / HR: PENDING TEAM LEAVES
+  else if (q.includes("pending leave") || q.includes("team leave") || q.includes("leave approval") || q.includes("approve leave")) {
+    reply = "Team Leave Request Queue for Manager/HR Approval:\n\n• **Request REQ-2026-9812**: Rohan Sharma (EMP-10024)\n  Type: Casual Leave | Dates: Sept 01, 2026 (1 Day)\n  Reason: Personal work & family errand\n  Status: ⏳ Pending Your Approval";
+    agent_used = "LeaveAgent";
+    intent_detected = "Pending_Team_Leaves_Query";
+    sources = ["Enterprise Leave Approval Gateway"];
+    card = {
+      title: "Pending Leave Approval - REQ-2026-9812",
+      facts: [
+        { title: "Applicant", value: "Rohan Sharma (EMP-10024)" },
+        { title: "Leave Type", "value": "Casual Leave (1 Day)" },
+        { title: "Current Status", value: "Pending Approval" }
+      ]
+    };
+  }
+  // 0.03 HR / ADMIN: OPEN TICKETS
+  else if (q.includes("open ticket") || q.includes("all tickets") || q.includes("ticket queue") || q.includes("pending tickets")) {
+    reply = "Company Open HR & IT Ticket Queue:\n\n1. 🎟️ **TKT-2026-0101**: Rohan Sharma - *Tax Deduction Query July Paystub* (Priority: Medium | Status: Open)\n2. 🎟️ **TKT-2026-0089**: Amit Verma - *MacBook Pro M3 Max Refresh Approval* (Priority: High | Status: In Progress)";
+    agent_used = "HRAgent";
+    intent_detected = "Open_Tickets_Query";
+    sources = ["ServiceNow / HR Ticketing Engine"];
+    card = {
+      title: "Active HR Ticket Desk Summary",
+      facts: [
+        { title: "Total Open", value: "2 Active Tickets" },
+        { title: "Assigned Lead", value: "Priya Patel" }
+      ]
+    };
+  }
+  // 0.04 ADMIN / HR: COMPANY PAYROLL
+  else if (q.includes("company payroll") || q.includes("total payroll") || q.includes("payroll expense")) {
+    reply = "Global Corporate Payroll Overview for July 2026:\n\n• **Total Monthly Payout**: ₹4,85,000.00\n• **Processed Payslips**: 4 / 4 Employees\n• **TDS & PF Deposited**: ₹80,000.00\n• **Payout Date**: July 28, 2026";
+    agent_used = "PayrollAgent";
+    intent_detected = "Company_Payroll_Overview_Query";
+    sources = ["SAP Enterprise Finance Engine"];
+  }
   // 0. KNOWLEDGE GRAPH & GRAPH RAG EXPLANATION
-  if (q.includes("knowledge graph") || q.includes("graph rag") || q.includes("kg") || q.includes("triplet")) {
+  else if (q.includes("knowledge graph") || q.includes("graph rag") || q.includes("kg") || q.includes("triplet")) {
     reply = "Knowledge Graphs structure facts into atomic triplets: (Subject) -> [Relationship] -> (Object).\n\nKey Mechanisms:\n1. **Nodes & Edges**: Connects entities (Employees, Policies) via explicit semantic relationships.\n2. **Multi-Hop Traversal**: Executes fast Cypher/SPARQL queries across multi-step connections in O(1) time.\n3. **Graph-RAG**: Combines structured graph facts with Large Language Models for 100% accurate, zero-hallucination answers.";
     agent_used = "KnowledgeGraphAgent";
     intent_detected = "General_Knowledge_Graph_Query";
@@ -341,6 +407,171 @@ export const createTicketRequest = async (ticketData, employeeCode = 'EMP-10024'
       status: 'Open',
       message: 'HR Ticket created successfully.'
     };
+  }
+};
+
+export const fetchManagerInfo = async (employeeCode = 'EMP-10024') => {
+  try {
+    const res = await api.get(`/hr/manager-info?employee_code=${employeeCode}`);
+    return res.data;
+  } catch (err) {
+    return {
+      manager_code: "EMP-10005",
+      manager_name: "Amit Verma",
+      designation: "Engineering Director",
+      department: "Engineering",
+      email: "amit.verma@enterprise.com"
+    };
+  }
+};
+
+export const fetchTeamMembers = async (managerCode = 'EMP-10005') => {
+  try {
+    const res = await api.get(`/hr/team-members?manager_code=${managerCode}`);
+    return res.data;
+  } catch (err) {
+    return [
+      {
+        employee_code: "EMP-10024",
+        full_name: "Rohan Sharma",
+        designation: "Senior Software Engineer",
+        department: "Engineering",
+        email: "rohan.sharma@enterprise.com"
+      },
+      {
+        employee_code: "EMP-10010",
+        full_name: "Priya Patel",
+        designation: "HR Business Partner",
+        department: "Human Resources",
+        email: "priya.patel@enterprise.com"
+      }
+    ];
+  }
+};
+
+export const fetchPendingTeamLeaves = async (managerCode = 'EMP-10005') => {
+  try {
+    const res = await api.get(`/hr/team-leaves?manager_code=${managerCode}`);
+    return res.data;
+  } catch (err) {
+    return [
+      {
+        request_id: "REQ-2026-9812",
+        employee_code: "EMP-10024",
+        employee_name: "Rohan Sharma",
+        leave_type: "Casual Leave",
+        start_date: "2026-09-01",
+        end_date: "2026-09-01",
+        total_days: 1.0,
+        reason: "Personal work & family errand",
+        status: "Pending"
+      }
+    ];
+  }
+};
+
+export const approveTeamLeave = async (requestId, approverCode = 'EMP-10005') => {
+  try {
+    const res = await api.post(`/hr/approve-leave?request_id=${requestId}&approver_code=${approverCode}`);
+    return res.data;
+  } catch (err) {
+    return {
+      status: "Success",
+      message: `Leave request ${requestId} approved successfully!`
+    };
+  }
+};
+
+export const fetchOpenTickets = async () => {
+  try {
+    const res = await api.get('/hr/open-tickets');
+    return res.data;
+  } catch (err) {
+    return [
+      {
+        ticket_number: "TKT-2026-0101",
+        employee_code: "EMP-10024",
+        employee_name: "Rohan Sharma",
+        category: "Payroll & Tax",
+        priority: "Medium",
+        subject: "Tax Deduction Query July Paystub",
+        status: "Open",
+        assigned_to: "Priya Patel (HR Lead)",
+        created_at: "2026-07-25"
+      },
+      {
+        ticket_number: "TKT-2026-0089",
+        employee_code: "EMP-10005",
+        employee_name: "Amit Verma",
+        category: "Hardware & IT",
+        priority: "High",
+        subject: "MacBook Pro M3 Max Refresh Approval",
+        status: "In Progress",
+        assigned_to: "Global HR Admin",
+        created_at: "2026-07-27"
+      }
+    ];
+  }
+};
+
+export const fetchCompanySummary = async () => {
+  try {
+    const res = await api.get('/admin/company-summary');
+    return res.data;
+  } catch (err) {
+    return {
+      total_employees: 4,
+      open_tickets_count: 2,
+      pending_leaves_count: 1,
+      monthly_payroll_expenditure_inr: "₹4,85,000.00",
+      active_departments: ["Engineering", "Human Resources", "Global HR"]
+    };
+  }
+};
+
+export const fetchUserRoster = async () => {
+  try {
+    const res = await api.get('/admin/user-roster');
+    return res.data;
+  } catch (err) {
+    return [
+      {
+        employee_code: "EMP-10024",
+        full_name: "Rohan Sharma",
+        email: "rohan.sharma@enterprise.com",
+        role_name: "Employee",
+        department: "Engineering",
+        designation: "Senior Software Engineer",
+        manager_name: "Amit Verma (Engineering Director)"
+      },
+      {
+        employee_code: "EMP-10005",
+        full_name: "Amit Verma",
+        email: "amit.verma@enterprise.com",
+        role_name: "Manager",
+        department: "Engineering",
+        designation: "Engineering Director",
+        manager_name: "Global HR Admin"
+      },
+      {
+        employee_code: "EMP-10010",
+        full_name: "Priya Patel",
+        email: "priya.patel@enterprise.com",
+        role_name: "HR",
+        department: "Human Resources",
+        designation: "HR Business Partner",
+        manager_name: "Global HR Admin"
+      },
+      {
+        employee_code: "EMP-10001",
+        full_name: "Global HR Admin",
+        email: "admin.hr@enterprise.com",
+        role_name: "Admin",
+        department: "Global HR",
+        designation: "VP of Global HR & Operations",
+        manager_name: "Board of Directors"
+      }
+    ];
   }
 };
 

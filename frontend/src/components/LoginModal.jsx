@@ -12,6 +12,14 @@ const MOCK_PROFILES = [
     badgeColor: 'bg-blue-500/10 text-blue-600 border-blue-500/20'
   },
   {
+    role: 'Manager',
+    full_name: 'Amit Verma',
+    email: 'amit.verma@enterprise.com',
+    employee_code: 'EMP-10005',
+    department: 'Engineering',
+    badgeColor: 'bg-amber-500/10 text-amber-600 border-amber-500/20'
+  },
+  {
     role: 'HR',
     full_name: 'Priya Patel',
     email: 'priya.patel@enterprise.com',

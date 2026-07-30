@@ -31,6 +31,14 @@ MOCK_USERS = {
         "employee_code": "EMP-10024",
         "department": "Engineering"
     },
+    "amit.verma@enterprise.com": {
+        "user_id": "33333333-3333-3333-3333-333333333333",
+        "email": "amit.verma@enterprise.com",
+        "full_name": "Amit Verma",
+        "role_name": "Manager",
+        "employee_code": "EMP-10005",
+        "department": "Engineering"
+    },
     "priya.patel@enterprise.com": {
         "user_id": "22222222-2222-2222-2222-222222222222",
         "email": "priya.patel@enterprise.com",
@@ -53,7 +61,6 @@ MOCK_USERS = {
 async def login(credentials: UserLogin):
     user_data = MOCK_USERS.get(credentials.email)
     if not user_data:
-        # Default mock user if not found in table for seamless testing
         user_data = {
             "user_id": str(uuid.uuid4()),
             "email": credentials.email,
@@ -118,6 +125,34 @@ async def get_payroll_summary(employee_code: str = "EMP-10024", month: int = 7, 
 async def create_ticket(request: TicketCreateRequest, employee_code: str = "EMP-10024"):
     res = await HRDataService.create_hr_ticket(employee_code, request.category, request.priority, request.subject, request.description)
     return res
+
+@router.get("/hr/manager-info")
+async def get_manager_info(employee_code: str = "EMP-10024"):
+    return await HRDataService.get_manager_info(employee_code)
+
+@router.get("/hr/team-members")
+async def get_team_members(manager_code: str = "EMP-10005"):
+    return await HRDataService.get_team_members(manager_code)
+
+@router.get("/hr/team-leaves")
+async def get_team_pending_leaves(manager_code: str = "EMP-10005"):
+    return await HRDataService.get_team_pending_leaves(manager_code)
+
+@router.post("/hr/approve-leave")
+async def approve_leave(request_id: str, approver_code: str = "EMP-10005"):
+    return await HRDataService.approve_team_leave(request_id, approver_code)
+
+@router.get("/hr/open-tickets")
+async def get_open_tickets():
+    return await HRDataService.get_open_tickets()
+
+@router.get("/admin/company-summary")
+async def get_company_summary():
+    return await HRDataService.get_company_stats()
+
+@router.get("/admin/user-roster")
+async def get_user_roster():
+    return await HRDataService.get_user_roster()
 
 @router.get("/admin/analytics")
 async def get_admin_analytics():

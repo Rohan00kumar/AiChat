@@ -11,25 +11,21 @@ import {
 } from 'lucide-react';
 
 const TOPIC_CATEGORIES = [
+  { label: "👔 Who is my Manager?", query: "Who is my reporting manager?" },
+  { label: "👥 Show My Team", query: "Who reports to me and show my team members" },
+  { label: "📋 Pending Team Leaves", query: "Show pending team leave requests for approval" },
+  { label: "🎟️ Open HR Tickets", query: "Show all open HR tickets queue" },
+  { label: "📊 Company Payroll", query: "Show total company payroll overview" },
+  { label: "🌴 My Leave Balance", query: "What is my leave balance for 2026?" },
+  { label: "💳 My July Payslip (₹)", query: "Show my July 2026 salary slip in INR (₹)" },
   { label: "📜 All Company Policies", query: "Show list of all enterprise company policies" },
   { label: "🛡️ POSH & Safety", query: "Explain the POSH workplace safety policy" },
   { label: "🧠 Knowledge Graphs", query: "How do Knowledge Graphs work in RAG?" },
-  { label: "🌴 Leave Balance", query: "What is my leave balance for 2026?" },
-  { label: "💳 July Payslip (₹)", query: "Show my July 2026 salary slip in INR (₹)" },
-  { label: "📅 Salary Credit Date", query: "When is my monthly salary credited?" },
   { label: "🔒 Reset Password", query: "How do I reset my Entra ID password?" },
   { label: "💻 Laptop Request", query: "Submit an IT request for a Surface laptop" },
-  { label: "🏖️ Leave Policy", query: "What is the annual leave carry forward policy?" },
-  { label: "🏥 Medical Insurance", query: "Explain my health insurance benefits" },
-  { label: "🎉 Holiday Calendar", query: "Show upcoming public holidays for 2026" },
   { label: "🏡 Work From Home", query: "What is the Work From Home reimbursement policy?" },
-  { label: "⏰ Attendance & Timesheet", query: "Check my attendance status for July" },
   { label: "✈️ Travel Policy", query: "What is the daily per diem travel policy?" },
   { label: "💼 Notice Period & Exit", query: "What is the notice period and resignation policy?" },
-  { label: "🪪 ID Card Request", query: "How do I apply for a replacement ID badge?" },
-  { label: "📞 Directory Contacts", query: "Show HR Business Partner contact details" },
-  { label: "🎓 Learning Portal", query: "How to claim Udemy certification reimbursement?" },
-  { label: "🎟️ HR Ticket Status", query: "Check status of my active HR ticket TKT-2026-0101" },
   { label: "🎧 Human Escalation", query: "I want to talk to a human HR agent" }
 ];
 
@@ -39,14 +35,14 @@ const CopilotChat = () => {
     {
       id: '1',
       sender: 'bot',
-      text: `Namaste ${user?.full_name || 'Rohan'}! Welcome to Enterprise HR Copilot. I am your AI assistant powered by Microsoft Copilot Studio & Multi-Agent RAG Architecture.\n\nSelect a topic below or ask any question regarding Policies, Knowledge Graphs, Leave, Salary (₹), Insurance, or IT Requests!`,
+      text: `Namaste ${user?.full_name || 'Rohan'}! Welcome to Enterprise HR Copilot. Logged in as **${user?.role_name || 'Employee'}** (${user?.department || 'Engineering'}).\n\nAll user roles are integrated: Ask about your **Reporting Manager**, **Team Members**, **Pending Approvals**, **Company Tickets**, **Leave**, **Salary (₹)**, or **Policies**!`,
       agent: 'HRAgent',
       confidence: 0.99,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       followUps: [
-        "What are the company leave rules?",
-        "Show my July 2026 salary slip",
-        "How do Knowledge Graphs work?"
+        "Who is my reporting manager?",
+        "Show my team members",
+        "What is my leave balance?"
       ]
     }
   ]);
